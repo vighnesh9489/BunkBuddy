@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bunk Buddy — Unit Test Runner</title>
+    <style>
+      body {
+        font-family: system-ui, -apple-system, sans-serif;
+        max-width: 760px;
+        margin: 32px auto;
+        padding: 0 16px;
+        color: #0f172a;
+      }
+      .summary {
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-bottom: 16px;
+      }
+      .pass {
+        color: #059669;
+      }
+      .fail {
+        color: #dc2626;
+      }
+      li {
+        margin-bottom: 6px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Bunk Buddy Unit Tests</h1>
+    <div id="summary" class="summary">Running...</div>
+    <ul id="results"></ul>
+
+    <script src="../js/calculator.js"></script>
+    <script src="calculator.test.js"></script>
+    <script>
+      const results = window.BunkBuddyTests.runAllTests();
+      const list = document.getElementById("results");
+      const summary = document.getElementById("summary");
+      let passed = 0;
+
+      for (const r of results) {
+        const li = document.createElement("li");
+        li.className = r.passed ? "pass" : "fail";
+        li.textContent = r.passed ? `PASS: ${r.name}` : `FAIL: ${r.name} — ${r.error}`;
+        if (r.passed) passed += 1;
+        list.appendChild(li);
+      }
+
+      summary.className = passed === results.length ? "summary pass" : "summary fail";
+      summary.textContent = `${passed}/${results.length} tests passed.`;
+    </script>
+  </body>
+</html>

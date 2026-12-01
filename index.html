@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bunk Buddy — 75% Attendance Calculator</title>
+    <meta
+      name="description"
+      content="Instant 75% attendance calculator. See how many classes you can safely bunk or must attend in a row, plus track attendance across all your subjects."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">75%</div>
+          <div>
+            <h1>Bunk Buddy</h1>
+            <p class="tagline">Instant attendance &amp; safe-bunk calculator</p>
+          </div>
+        </div>
+        <span class="threshold-pill">Target: 75% Minimum</span>
+      </header>
+
+      <main class="main-content">
+        <!-- Core Calculator Section -->
+        <section class="card calculator-card" aria-labelledby="calc-heading">
+          <div class="section-head">
+            <div>
+              <h2 id="calc-heading">Quick Attendance Check</h2>
+              <p class="section-subtitle">
+                Updates live as you type. Find your exact safe-bunk buffer or recovery streak.
+              </p>
+            </div>
+          </div>
+
+          <form id="calculator-form" class="calc-grid" novalidate>
+            <div class="calc-inputs">
+              <div class="field-group">
+                <label for="total-classes">Total Classes Held</label>
+                <input
+                  id="total-classes"
+                  name="totalClasses"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  step="1"
+                  value="40"
+                  placeholder="e.g. 40"
+                  autocomplete="off"
+                />
+                <span class="field-hint">Must be 1 or more</span>
+              </div>
+
+              <div class="field-group">
+                <label for="attended-classes">Classes Attended</label>
+                <input
+                  id="attended-classes"
+                  name="attendedClasses"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  step="1"
+                  value="30"
+                  placeholder="e.g. 30"
+                  autocomplete="off"
+                />
+                <span class="field-hint">Cannot exceed total classes</span>
+              </div>
+
+              <div class="preset-bar" aria-label="Quick examples">
+                <span class="preset-label">Try examples:</span>
+                <button type="button" class="chip-btn" data-total="40" data-attended="30">
+                  30 / 40 (75%)
+                </button>
+                <button type="button" class="chip-btn" data-total="40" data-attended="20">
+                  20 / 40 (50%)
+                </button>
+                <button type="button" class="chip-btn" data-total="40" data-attended="36">
+                  36 / 40 (90%)
+                </button>
+                <button type="button" class="chip-btn chip-btn-ghost" id="clear-calc-btn">
+                  Clear
+                </button>
+              </div>
+            </div>
+
+            <div
+              id="calc-result"
+              class="result-panel status-borderline"
+              role="status"
+              aria-live="polite"
+            >
+              <div class="result-top">
+                <span id="result-badge" class="status-badge">Right on 75%</span>
+                <span id="result-fraction" class="fraction-text">30 / 40 classes</span>
+              </div>
+
+              <div class="percentage-row">
+                <span id="result-percentage" class="percentage-value">75%</span>
+              </div>
+
+              <div class="progress-track" aria-hidden="true">
+                <div id="result-progress-fill" class="progress-fill" style="width: 75%"></div>
+                <div class="threshold-marker" title="75% Minimum">
+                  <span>75%</span>
+                </div>
+              </div>
+
+              <p id="result-headline" class="result-headline">
+                You can safely bunk <strong>0 classes</strong>.
+              </p>
+              <p id="result-subtext" class="result-subtext">
+                You are right on the 75% boundary. Missing the next class drops you below 75%.
+              </p>
+
+              <div id="what-if-row" class="what-if-row">
+                <div class="what-if-item">
+                  <span class="what-if-label">If you attend next</span>
+                  <strong id="next-attend-pct">75.61%</strong>
+                </div>
+                <div class="what-if-item">
+                  <span class="what-if-label">If you bunk next</span>
+                  <strong id="next-bunk-pct">73.17%</strong>
+                </div>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- Level-up Extra: Multi-Subject Tracker -->
+        <section class="card subjects-card" aria-labelledby="subjects-heading">
+          <div class="section-head subjects-head">
+            <div>
+              <span class="extra-pill">Semester Tracker</span>
+              <h2 id="subjects-heading">My Subjects</h2>
+              <p class="section-subtitle">
+                Track attendance per subject, log classes in one tap, and monitor your overall standing.
+              </p>
+            </div>
+            <div class="subjects-actions">
+              <button type="button" class="btn btn-secondary" id="load-sample-btn">
+                Load Sample Data
+              </button>
+              <button type="button" class="btn btn-ghost" id="clear-subjects-btn">
+                Clear All
+              </button>
+            </div>
+          </div>
+
+          <div id="overall-summary" class="overall-summary" hidden>
+            <div class="summary-stat">
+              <span class="summary-label">Overall Attendance</span>
+              <strong id="overall-percentage" class="summary-value">0%</strong>
+            </div>
+            <div class="summary-stat">
+              <span class="summary-label">Total Attended</span>
+              <strong id="overall-fraction" class="summary-value">0 / 0</strong>
+            </div>
+            <div class="summary-stat">
+              <span class="summary-label">Subjects Below 75%</span>
+              <strong id="overall-risk" class="summary-value">0</strong>
+            </div>
+            <div class="summary-stat summary-advice">
+              <span class="summary-label">Overall Status</span>
+              <span id="overall-advice" class="summary-advice-text">—</span>
+            </div>
+          </div>
+
+          <form id="subject-form" class="subject-form" novalidate>
+            <div class="field-group">
+              <label for="subject-name">Subject Name</label>
+              <input
+                id="subject-name"
+                name="subjectName"
+                type="text"
+                maxlength="50"
+                placeholder="e.g. Data Structures"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="subject-total">Total Held</label>
+              <input
+                id="subject-total"
+                name="subjectTotal"
+                type="number"
+                inputmode="numeric"
+                min="1"
+                step="1"
+                placeholder="e.g. 24"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="field-group">
+              <label for="subject-attended">Attended</label>
+              <input
+                id="subject-attended"
+                name="subjectAttended"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                step="1"
+                placeholder="e.g. 20"
+                autocomplete="off"
+              />
+            </div>
+
+            <div class="subject-submit-wrap">
+              <button type="submit" class="btn btn-primary">Add Subject</button>
+            </div>
+          </form>
+
+          <p id="subject-error" class="inline-error" role="alert" hidden></p>
+
+          <div id="subjects-list" class="subjects-grid"></div>
+          <div id="subjects-empty" class="empty-state">
+            <p>No subjects added yet. Add one above or click <strong>Load Sample Data</strong> to try it out.</p>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p>Built for students to stay safely above 75% — zero sign-up, saved locally in your browser.</p>
+      </footer>
+    </div>
+
+    <script src="js/calculator.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
